@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TOEIC 単語帳</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="単語帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141313" media="(prefers-color-scheme: dark)">
+<style>
+/*
+VOICE: 静かで実用的。紙の単語帳を毎日めくる道具。
+IDEA: 赤シートで隠して覚える、昔ながらの単語カード。
+PICTURE: 単語カードの束そのもの。単語を押すと発音が流れる。
+COLOUR and TYPE: 白い紙・墨色・赤シートの赤。英単語は Source Serif 4、日本語は Noto Sans JP。
+LAYOUT: 上に操作バー（アクセント・速さ・赤シート）、その下にカードを一列〜二列。
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141313);--paper:light-dark(#faf8f4,#1d1b1a);--ink:light-dark(#1b1a19,#efebe6);
+--sub:light-dark(#6b6660,#a39d96);--line:light-dark(#e6e1d9,#34302d);--red:light-dark(#d7261e,#ff5a4f);
+--sheet:light-dark(rgba(215,38,30,.88),rgba(190,40,34,.9));--ok:light-dark(#2f7d4f,#6cc492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:calc(clamp(20px,3.5vw,48px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) calc(clamp(20px,3.5vw,48px) + env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0;border-block:1px solid var(--line);position:sticky;top:0;padding-top:max(12px,env(safe-area-inset-top));background:var(--bg);z-index:5}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp>span{font-size:13px;color:var(--sub);margin-inline-end:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:500 14px "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:500 14px "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:0 16px;min-height:40px;cursor:pointer}
+.tog[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stat{margin-inline-start:auto;font-size:14px;color:var(--sub);white-space:nowrap}
+/* 本：縦向き・スマホは1ページずつ縦に並ぶ */
+.list{margin-top:20px;display:grid;gap:22px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 14px 8px;box-shadow:0 1px 0 var(--line),0 6px 18px light-dark(rgba(60,40,20,.06),rgba(0,0,0,.35))}
+.cards{display:grid;gap:0}
+.pno{text-align:center;font:600 13px "Iowan Old Style","Source Serif 4",Georgia,serif;color:var(--sub);padding:8px 0 2px}
+/* 横向きの広い画面（iPad横など）は見開き2ページ */
+@media (orientation:landscape) and (min-width:900px){
+  .main-wide{max-width:none}
+  .spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:12px;box-shadow:0 10px 30px light-dark(rgba(60,40,20,.12),rgba(0,0,0,.5))}
+  .page{border-radius:0;box-shadow:none}
+  .page.l{border-radius:12px 0 0 12px;border-right:0;background:linear-gradient(to left,light-dark(rgba(0,0,0,.07),rgba(0,0,0,.35)),transparent 28px),var(--paper)}
+  .page.r{border-radius:0 12px 12px 0;background:linear-gradient(to right,light-dark(rgba(0,0,0,.07),rgba(0,0,0,.35)),transparent 28px),var(--paper)}
+  .page.l .pno{text-align:left;padding-left:8px}.page.r .pno{text-align:right;padding-right:8px}
+  .spread:has(.page.l:only-child){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.card{position:relative;background:none;border-bottom:1px solid var(--line);padding:14px 6px 10px 48px;transition:opacity .2s}
+.cards .card:last-child{border-bottom:0}
+.card.known{opacity:.55}
+.no{position:absolute;left:6px;top:20px;font:600 13px "Iowan Old Style","Source Serif 4",Georgia,serif;color:var(--sub)}
+.word{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:8px;color:var(--ink);cursor:pointer;text-align:left}
+.word b{font:700 clamp(24px,3.2vw,30px)/1.15 "Iowan Old Style","Source Serif 4",Georgia,serif;letter-spacing:.005em}
+.word:hover{background:light-dark(#f1ece4,#2a2624)}
+.spk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.spk svg{width:15px;height:15px}
+.word.playing .spk{background:var(--red);color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:4px 0 8px;font-size:14px;color:var(--sub)}
+.pos{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.mean{position:relative;font-weight:700;color:var(--red);font-size:17px;display:inline-block;border-radius:4px;margin-inline-start:auto;text-align:right;padding:2px 4px}
+.sheet .mean{color:transparent;background:var(--sheet);cursor:pointer}
+.sheet .mean.peek{color:var(--red);background:none}
+.ex{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
+.ex button{background:none;border:0;padding:0;color:var(--ink);font:italic 600 16px/1.5 "Iowan Old Style","Source Serif 4",Georgia,serif;text-align:left;cursor:pointer;text-decoration:underline dotted var(--sub);text-underline-offset:4px}
+.ex button.playing{color:var(--red)}
+.ex small{display:block;color:var(--sub);font-size:13.5px;margin-top:2px}
+.sheet .ex small{visibility:hidden}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub);cursor:pointer;min-height:36px}
+.chk input{width:18px;height:18px;accent-color:var(--ok)}
+.lvl{font-size:13px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+.warn{display:none;background:light-dark(#fff1f0,#2c1716);border:1px solid var(--red);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+@media(max-width:600px){.page{padding:10px 10px 6px}.card{padding:12px 2px 10px 38px}.no{left:0;top:18px}.stat{margin-inline-start:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>TOEIC 単語帳</h1>
+  <p class="lead">英単語を押すと発音、例文を押すと例文が読み上げられます。赤シートをONにすると意味が隠れ、押すと一瞬めくれます。</p>
+
+  <div class="bar" role="toolbar" aria-label="操作">
+    <div class="grp"><span>発音</span>
+      <div class="seg" id="acc">
+        <button data-v="en-US" aria-pressed="true">米</button>
+        <button data-v="en-GB" aria-pressed="false">英</button>
+        <button data-v="en-AU" aria-pressed="false">豪</button>
+        <button data-v="en-CA" aria-pressed="false">加</button>
+      </div>
+    </div>
+    <div class="grp"><span>速さ</span>
+      <div class="seg" id="rate">
+        <button data-v="0.7" aria-pressed="false">ゆっくり</button>
+        <button data-v="0.9" aria-pressed="true">ふつう</button>
+        <button data-v="1.1" aria-pressed="false">本番</button>
+      </div>
+    </div>
+    <button class="tog" id="sheetBtn" aria-pressed="false">赤シート</button>
+    <button class="tog" id="hideKnown" aria-pressed="false">覚えた語を隠す</button>
+    <div class="stat" id="stat"></div>
+  </div>
+  <div class="warn" id="warn">このブラウザでは読み上げ機能が使えないようです。Chrome・Safari・Edge の最新版でお試しください。</div>
+
+  <section class="list" id="list" aria-label="単語一覧"></section>
+  <p class="note">見本として TOEIC 頻出語を12語入れています（例文は自作）。アクセントの声は端末に入っている音声によって変わり、無い場合は標準の英語音声で読みます。iPhoneでは「設定 → アクセシビリティ → 読み上げコンテンツ → 声」から英語の声を追加すると、どの国の発音もオフラインで鳴ります。</p>
+</main>
+
+<script>
+{
+const words=[
+ {w:"invoice",p:"名",m:"請求書、送り状",ph:"/ˈɪnvɔɪs/",lv:600,e:"Please send the invoice to our accounting department by Friday.",ej:"金曜日までに経理部へ請求書を送ってください。"},
+ {w:"postpone",p:"動",m:"延期する",ph:"/poʊstˈpoʊn/",lv:600,e:"The board meeting has been postponed until next Tuesday.",ej:"取締役会は来週の火曜日まで延期された。"},
+ {w:"reimburse",p:"動",m:"（費用を）払い戻す",ph:"/ˌriːɪmˈbɜːrs/",lv:730,e:"Employees will be reimbursed for travel expenses.",ej:"従業員には出張費が払い戻される。"},
+ {w:"itinerary",p:"名",m:"旅程表",ph:"/aɪˈtɪnəreri/",lv:730,e:"I have attached a copy of your itinerary for the conference.",ej:"会議の旅程表を添付しました。"},
+ {w:"tentative",p:"形",m:"仮の、暫定的な",ph:"/ˈtentətɪv/",lv:730,e:"We have set a tentative date for the product launch.",ej:"製品発売の仮の日程を決めた。"},
+ {w:"comply",p:"動",m:"（規則に）従う ※comply with",ph:"/kəmˈplaɪ/",lv:730,e:"All factories must comply with the new safety regulations.",ej:"全工場が新しい安全規則に従わなければならない。"},
+ {w:"subsidiary",p:"名",m:"子会社",ph:"/səbˈsɪdieri/",lv:860,e:"The company opened a subsidiary in Singapore last year.",ej:"その会社は昨年シンガポールに子会社を設立した。"},
+ {w:"inventory",p:"名",m:"在庫、在庫目録",ph:"/ˈɪnvəntɔːri/",lv:600,e:"The store takes inventory at the end of every month.",ej:"その店は毎月末に棚卸しをする。"},
+ {w:"commence",p:"動",m:"始まる、開始する",ph:"/kəˈmens/",lv:860,e:"Construction will commence as soon as the permit is approved.",ej:"許可が下り次第、工事が始まる。"},
+ {w:"prospective",p:"形",m:"見込みのある、将来の",ph:"/prəˈspektɪv/",lv:860,e:"We will give a factory tour to prospective clients.",ej:"見込み客に工場見学を案内する予定だ。"},
+ {w:"expedite",p:"動",m:"迅速に処理する、早める",ph:"/ˈekspədaɪt/",lv:860,e:"Could you expedite the shipping of my order?",ej:"注文品の発送を急いでいただけますか。"},
+ {w:"complimentary",p:"形",m:"無料の、優待の",ph:"/ˌkɑːmplɪˈmentri/",lv:730,e:"Guests receive a complimentary breakfast during their stay.",ej:"宿泊客は滞在中、無料の朝食を受けられる。"}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st=store.get("tango-v1",{acc:"en-US",rate:0.9,sheet:false,hideKnown:false,known:[]});
+const known=new Set(st.known);
+const save=()=>{st.known=[...known];store.set("tango-v1",st)};
+
+const icon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+const PER=5; /* 1ページあたりの語数 */
+const render=()=>{
+  const shown=words.map((x,i)=>({x,i})).filter(o=>!(known.has(o.x.w)&&st.hideKnown));
+  const pages=[];for(let i=0;i<shown.length;i+=PER)pages.push(shown.slice(i,i+PER));
+  const spreads=[];for(let i=0;i<pages.length;i+=2)spreads.push(pages.slice(i,i+2));
+  $("#list").innerHTML=spreads.map((sp,si)=>`<div class="spread">${sp.map((pg,pi)=>{
+    const n=si*2+pi+1;
+    return `<section class="page ${pi?"r":"l"}"><div class="cards">${pg.map(card).join("")}</div><div class="pno">${n}</div></section>`}).join("")}</div>`).join("")
+    ||`<p class="note">表示する単語がありません。</p>`;
+  $("#stat").textContent=`覚えた ${known.size} / ${words.length} 語`;
+  document.body.classList.toggle("sheet",st.sheet);
+};
+function card({x,i}){
+    const k=known.has(x.w);
+    return `<article class="card${k?" known":""}">
+      <span class="no">${String(i+1).padStart(3,"0")}</span>
+      <div class="head">
+        <button class="word" data-say="${esc(x.w)}" aria-label="${esc(x.w)} を発音"><b>${esc(x.w)}</b><span class="spk">${icon}</span></button>
+        <span class="mean" tabindex="0">${esc(x.m)}</span>
+      </div>
+      <div class="meta"><span class="pos">${esc(x.p)}</span><span>${esc(x.ph)}</span></div>
+      <p class="ex"><button data-say="${esc(x.e)}">${esc(x.e)}</button><small>${esc(x.ej)}</small></p>
+      <div class="foot"><label class="chk"><input type="checkbox" data-k="${esc(x.w)}"${k?" checked":""}> 覚えた</label><span class="lvl">目安 ${x.lv}点</span></div>
+    </article>`;
+}
+
+/* 読み上げ */
+const synth=window.speechSynthesis;
+let voices=[];
+const loadVoices=()=>{try{voices=synth.getVoices()}catch(e){voices=[]}};
+if(!synth||!window.SpeechSynthesisUtterance){$("#warn").style.display="block"}
+else{loadVoices();synth.addEventListener?.("voiceschanged",loadVoices)}
+const pickVoice=lang=>{
+  const norm=v=>v.lang.replace("_","-");
+  const m=voices.filter(v=>norm(v)===lang);
+  return m.find(v=>/Google|Natural|Premium|Enhanced/i.test(v.name))||m[0]||voices.find(v=>norm(v).startsWith("en"))||null;
+};
+let cur=null;
+const say=(text,el)=>{
+  if(!synth)return;
+  try{synth.cancel()}catch(e){}
+  document.querySelectorAll(".playing").forEach(n=>n.classList.remove("playing"));
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=st.acc;u.rate=st.rate;
+  const v=pickVoice(st.acc);if(v)u.voice=v;
+  el.classList.add("playing");cur=el;
+  u.onend=u.onerror=()=>el.classList.remove("playing");
+  synth.speak(u);
+};
+
+/* 操作 */
+const setSeg=(id,val)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v==String(val))));
+setSeg("acc",st.acc);setSeg("rate",st.rate);
+$("#sheetBtn").setAttribute("aria-pressed",String(st.sheet));
+$("#hideKnown").setAttribute("aria-pressed",String(st.hideKnown));
+$("#acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.acc=b.dataset.v;setSeg("acc",st.acc);save()});
+$("#rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.rate=+b.dataset.v;setSeg("rate",st.rate);save()});
+$("#sheetBtn").addEventListener("click",e=>{st.sheet=!st.sheet;e.currentTarget.setAttribute("aria-pressed",String(st.sheet));save();render()});
+$("#hideKnown").addEventListener("click",e=>{st.hideKnown=!st.hideKnown;e.currentTarget.setAttribute("aria-pressed",String(st.hideKnown));save();render()});
+
+$("#list").addEventListener("click",e=>{
+  const s=e.target.closest("[data-say]");
+  if(s){say(s.dataset.say,s);return}
+  const m=e.target.closest(".mean");
+  if(m&&st.sheet){m.classList.add("peek");setTimeout(()=>m.classList.remove("peek"),1500)}
+});
+$("#list").addEventListener("keydown",e=>{
+  const m=e.target.closest(".mean");
+  if(m&&st.sheet&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.classList.add("peek");setTimeout(()=>m.classList.remove("peek"),1500)}
+});
+$("#list").addEventListener("change",e=>{
+  const c=e.target.closest("[data-k]");if(!c)return;
+  c.checked?known.add(c.dataset.k):known.delete(c.dataset.k);save();render();
+});
+render();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
