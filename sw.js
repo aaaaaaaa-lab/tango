@@ -1,7 +1,7 @@
 // オフライン用：初回に全ファイルを端末へ保存し、以後は保存分から開く。
 // 単語を追加・修正したら VERSION の数字を上げると、次にネットにつないだとき更新される。
-const VERSION = "tango-v1";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const VERSION = "tango-v5";
+const FILES = ["./", "./index.html", "./words.js", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

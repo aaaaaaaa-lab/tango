@@ -1,0 +1,40 @@
+TOEIC 単語帳 ― iPhone にアプリとして入れる手順
+================================================
+
+iPhone でオフラインのアプリにするには、一度だけ「https のアドレス」で公開して、
+Safari から「ホーム画面に追加」する必要があります（iOS の決まりで、ファイルを直接
+開くだけではオフライン保存ができません）。無料の GitHub Pages を使います。
+
+■ 1. GitHub に置く（パソコンで約5分）
+ 1) https://github.com でアカウントを作る（無料）
+ 2) 右上の「+」→「New repository」
+    - Repository name: tango（なんでもOK）
+    - Public を選ぶ → 「Create repository」
+ 3) 「uploading an existing file」をクリックし、このフォルダの中身を全部ドラッグ
+    （index.html / words.js / manifest.json / sw.js / icon-180.png / icon-192.png / icon-512.png）
+    → 「Commit changes」
+ 4) リポジトリの「Settings」→ 左の「Pages」
+    - Source: Deploy from a branch
+    - Branch: main / (root) → 「Save」
+ 5) 1〜2分待つと、上に https://（ユーザー名）.github.io/tango/ と表示される
+
+■ 2. iPhone に入れる
+ 1) iPhone の Safari で上のアドレスを開く（Chrome ではなく Safari）
+ 2) 下の共有ボタン（□に↑）→「ホーム画面に追加」→「追加」
+ 3) ホーム画面の「単語帳」アイコンから一度開く
+    → この時点で端末に保存され、以後は機内モードでも動きます
+
+■ 読み上げの声について
+ iPhone の英語音声は端末内蔵なので、オフラインでも鳴ります。
+ イギリス・オーストラリアなどの声を使うには、
+ 「設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語」から
+ その国の声をダウンロードしておくと確実です。
+
+■ 単語を増やしたとき
+ 1) 新しい index.html を GitHub にアップロードし直す（同じ名前で上書き）
+ 2) sw.js の VERSION を "tango-v2" のように変えて一緒にアップロード
+ 3) iPhone でネットにつないだ状態でアプリを2回ほど開き直すと新しい版になる
+ ※「覚えた」の記録はそのまま残ります（アプリを削除すると消えます）
+
+■ 注意
+ Public にすると、アドレスを知っている人は単語帳を見られます（記録は見られません）。
